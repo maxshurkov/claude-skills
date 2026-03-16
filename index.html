@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Skills — Краткое руководство</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --border: #232323;
+    --text: #e8e4dc;
+    --muted: #666;
+    --accent: #c8f77c;
+    --accent-dim: rgba(200, 247, 124, 0.08);
+    --serif: 'Instrument Serif', Georgia, serif;
+    --mono: 'Geist Mono', 'Courier New', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: 100vh;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Sidebar */
+  nav {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 48px 0 48px 0;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .nav-logo {
+    padding: 0 24px 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .nav-logo .label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .nav-logo .title {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .nav-section {
+    padding: 0 24px;
+    margin-bottom: 16px;
+  }
+
+  .nav-section-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    padding-left: 0;
+  }
+
+  nav a {
+    display: block;
+    padding: 4px 0;
+    color: #888;
+    text-decoration: none;
+    font-size: 12.5px;
+    transition: color 0.15s;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    margin-left: -10px;
+  }
+
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--accent); border-left-color: var(--accent); }
+
+  /* Main content */
+  main {
+    padding: 64px 64px 120px;
+    max-width: 720px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 72px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-eyebrow::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 40px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 48px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-desc {
+    font-size: 14px;
+    color: #888;
+    max-width: 480px;
+    line-height: 1.8;
+  }
+
+  .hero-meta {
+    margin-top: 28px;
+    display: flex;
+    gap: 24px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-item .val {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .meta-item .key {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 64px;
+    scroll-margin-top: 32px;
+  }
+
+  .section-num {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: -0.2px;
+  }
+
+  h3 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    margin-top: 28px;
+  }
+
+  p {
+    color: #aaa;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .card p {
+    font-size: 12.5px;
+    margin-bottom: 0;
+    color: #777;
+  }
+
+  /* Code */
+  code, pre {
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  pre {
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 14px 0;
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  code {
+    background: rgba(200, 247, 124, 0.07);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Tag */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(200, 247, 124, 0.2);
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 12.5px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 14px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1a1a1a;
+    color: #999;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td:first-child { color: var(--text); font-size: 12px; }
+
+  /* List */
+  ul, ol {
+    padding-left: 0;
+    list-style: none;
+    margin-bottom: 14px;
+  }
+
+  li {
+    color: #999;
+    font-size: 13px;
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--border);
+  }
+
+  ol { counter-reset: li; }
+  ol li::before {
+    content: counter(li);
+    counter-increment: li;
+    font-size: 10px;
+    color: var(--accent);
+    top: 5px;
+  }
+
+  /* Callout */
+  .callout {
+    border-left: 2px solid var(--accent);
+    padding: 14px 20px;
+    background: var(--accent-dim);
+    border-radius: 0 4px 4px 0;
+    margin: 20px 0;
+  }
+
+  .callout p {
+    margin: 0;
+    font-size: 13px;
+    color: #bbb;
+  }
+
+  .callout strong { color: var(--accent); font-weight: 500; }
+
+  /* Good/bad */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .good, .bad {
+    padding: 14px 16px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .good {
+    background: rgba(100, 220, 120, 0.05);
+    border: 1px solid rgba(100, 220, 120, 0.15);
+    color: #8dd;
+  }
+
+  .bad {
+    background: rgba(220, 80, 80, 0.05);
+    border: 1px solid rgba(220, 80, 80, 0.15);
+    color: #d99;
+  }
+
+  .good::before { content: '✓ '; color: #8d8; }
+  .bad::before { content: '✗ '; color: #d88; }
+
+  /* Steps */
+  .steps { counter-reset: step; }
+  .step {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+    counter-increment: step;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-body .title {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .step-body p {
+    margin: 0;
+    font-size: 12.5px;
+  }
+
+  /* Divider */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer a { color: #555; text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  /* Scroll indicator */
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 2px;
+    background: var(--accent);
+    z-index: 100;
+    transition: width 0.1s;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 40px 24px 80px; }
+    h1 { font-size: 36px; }
+    .compare { grid-template-columns: 1fr; }
+    .hero-meta { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="layout">
+  <nav id="nav">
+    <div class="nav-logo">
+      <span class="label">Руководство</span>
+      <span class="title">Claude Skills</span>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Основы</div>
+      <a href="#what" class="active">Что такое Skill</a>
+      <a href="#structure">Структура</a>
+      <a href="#frontmatter">YAML frontmatter</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Создание</div>
+      <a href="#description">Описание</a>
+      <a href="#instructions">Инструкции</a>
+      <a href="#types">Типы skills</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Практика</div>
+      <a href="#mcp">Skills + MCP</a>
+      <a href="#testing">Тестирование</a>
+      <a href="#problems">Проблемы</a>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Справка</div>
+      <a href="#checklist">Чеклист</a>
+      <a href="#resources">Ресурсы</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <div class="hero" id="top">
+      <div class="hero-eyebrow">Краткое руководство</div>
+      <h1>Claude Skills</h1>
+      <p class="hero-desc">
+        Один раз описываете процесс — Claude применяет его в каждом разговоре. 
+        Только самое нужное: структура, правила, паттерны.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span class="val">15–30</span>
+          <span class="key">минут на первый skill</span>
+        </div>
+        <div class="meta-item">
+          <span class="val">3</span>
+          <span class="key">обязательных правила</span>
+        </div>
+        <div class="meta-item">
+          <span class="val">1</span>
+          <span class="key">обязательный файл</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- What is skill -->
+    <div class="section" id="what">
+      <div class="section-num">01 / Основы</div>
+      <h2>Что такое Skill</h2>
+
+      <p>
+        Skill — папка с файлом инструкций <code>SKILL.md</code>. 
+        Claude читает описание из YAML-шапки и сам решает, когда подключить нужный skill.
+      </p>
+
+      <div class="callout">
+        <p><strong>Главная идея:</strong> не объяснять одно и то же каждый раз. 
+        Один раз описали процесс, экспертизу или стиль — Claude использует это автоматически.</p>
+      </div>
+
+      <h3>Три уровня (Progressive Disclosure)</h3>
+
+      <div class="card">
+        <div class="card-title">1. YAML frontmatter</div>
+        <p>Всегда в контексте. Минимум токенов. Claude решает по нему — подключать skill или нет.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">2. Тело SKILL.md</div>
+        <p>Загружается, когда skill подошёл к задаче. Полные инструкции и примеры.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">3. Вложенные файлы</div>
+        <p>Папки <code>scripts/</code>, <code>references/</code>, <code>assets/</code> — Claude подтянет сам при необходимости.</p>
+      </div>
+    </div>
+
+    <!-- Structure -->
+    <div class="section" id="structure">
+      <div class="section-num">02 / Основы</div>
+      <h2>Структура файлов</h2>
+
+      <pre>your-skill-name/
+├── SKILL.md          ← обязательный
+├── scripts/          ← опционально
+│   └── process.py
+├── references/       ← опционально
+│   └── api-guide.md
+└── assets/           ← опционально
+    └── template.md</pre>
+
+      <h3>Железные правила</h3>
+
+      <table>
+        <thead>
+          <tr><th>Правило</th><th>Пример</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Имя файла — ровно <code>SKILL.md</code></td>
+            <td><code>skill.md</code> или <code>SKILL.MD</code> — не сработает</td>
+          </tr>
+          <tr>
+            <td>Папка — kebab-case, строчными</td>
+            <td><code>my-skill</code>, не <code>My Skill</code></td>
+          </tr>
+          <tr>
+            <td>Без README внутри skill</td>
+            <td>Всё — в <code>SKILL.md</code> или <code>references/</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Frontmatter -->
+    <div class="section" id="frontmatter">
+      <div class="section-num">03 / Основы</div>
+      <h2>YAML frontmatter</h2>
+
+      <p>По шапке Claude решает, подключать skill или нет. Это самое важное место.</p>
+
+      <h3>Минимальный вариант</h3>
+
+      <pre>---
+name: your-skill-name
+description: Что делает. Подключать когда пользователь просит [фразы].
+---</pre>
+
+      <h3>Полный набор полей</h3>
+
+      <pre>---
+name: skill-name
+description: Что делает и когда подключать.
+license: MIT
+metadata:
+  author: Your Name
+  version: 1.0.0
+  mcp-server: server-name
+---</pre>
+
+      <h3>Ограничения</h3>
+
+      <table>
+        <thead>
+          <tr><th>Разрешено</th><th>Запрещено</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Любые YAML-типы</td>
+            <td>XML-скобки <code>&lt; &gt;</code></td>
+          </tr>
+          <tr>
+            <td>Произвольные поля в <code>metadata</code></td>
+            <td>«claude» или «anthropic» в имени</td>
+          </tr>
+          <tr>
+            <td>Описание до 1024 символов</td>
+            <td>Исполняемый код в YAML</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Description -->
+    <div class="section" id="description">
+      <div class="section-num">04 / Создание</div>
+      <h2>Как писать описание</h2>
+
+      <p>Формула: <strong>что делает</strong> + <strong>когда подключать</strong> + <strong>ключевые фразы-триггеры.</strong></p>
+
+      <h3>Примеры</h3>
+
+      <div class="compare">
+        <div class="good">Разбирает дизайн-файлы Figma и готовит документацию для разработчиков. Подключать когда пользователь загружает .fig, просит «спеки» или «хендофф дизайна».</div>
+        <div class="bad">Помогает с проектами.</div>
+      </div>
+
+      <div class="compare">
+        <div class="good">Управляет проектами в Linear: спринты, задачи, статусы. Подключать когда упоминается «спринт», «Linear» или «создать тикеты».</div>
+        <div class="bad">Создаёт системы документации.</div>
+      </div>
+
+      <div class="callout">
+        <p><strong>Лайфхак:</strong> спросите Claude «Когда бы ты подключил skill [имя]?» — он процитирует description и вы сразу увидите, чего не хватает.</p>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="section" id="instructions">
+      <div class="section-num">05 / Создание</div>
+      <h2>Как писать инструкции</h2>
+
+      <p>После YAML-шапки — обычный Markdown. Рекомендуемая структура:</p>
+
+      <pre># Название Skill
+
+## Инструкции
+
+### Шаг 1: [Действие]
+Конкретно что делать.
+
+```bash
+python scripts/process.py --input {filename}
+```
+
+## Примеры
+Пользователь: "Создай проект"
+Действия: 1. Получить данные 2. Создать 3. Подтвердить
+
+## Если что-то пошло не так
+Ошибка: [текст] → Решение: [что делать]</pre>
+
+      <div class="compare">
+        <div class="good">Запустите <code>validate.py --input {file}</code>. Если не прошло — проверьте формат дат (YYYY-MM-DD) и обязательные поля.</div>
+        <div class="bad">Проверьте данные перед тем как продолжить.</div>
+      </div>
+    </div>
+
+    <!-- Types -->
+    <div class="section" id="types">
+      <div class="section-num">06 / Создание</div>
+      <h2>Три типа skills</h2>
+
+      <div class="card">
+        <div class="card-title">1. Генерация документов</div>
+        <p>Документы, презентации, код, интерфейсы. Встроенные возможности Claude, MCP не нужен. Пример: <code>frontend-design</code>, <code>docx</code>, <code>pptx</code>.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Автоматизация процессов</div>
+        <p>Многоэтапные workflow с контрольными точками. Пример: <code>skill-creator</code> — ведёт через создание нового skill шаг за шагом.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. Усиление MCP-интеграции</div>
+        <p>Слой экспертизы поверх MCP-инструментов. Превращает голый доступ к API в отлаженный процесс. Пример: <code>sentry-code-review</code>.</p>
+      </div>
+    </div>
+
+    <!-- MCP -->
+    <div class="section" id="mcp">
+      <div class="section-num">07 / Практика</div>
+      <h2>Skills + MCP</h2>
+
+      <p>MCP — кухня с инструментами. Skills — рецепты, как из них готовить.</p>
+
+      <table>
+        <thead>
+          <tr><th>MCP</th><th>Skills</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Связывает Claude с сервисом</td>
+            <td>Объясняет как с ним работать</td>
+          </tr>
+          <tr>
+            <td>Даёт доступ к данным</td>
+            <td>Закрепляет процессы и практики</td>
+          </tr>
+          <tr>
+            <td>Что Claude <em>может</em> делать</td>
+            <td>Как Claude <em>должен</em> это делать</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Паттерн: последовательный процесс</h3>
+      <pre>## Шаг 1: Создать аккаунт
+MCP: create_customer → params: name, email
+
+## Шаг 2: Подключить оплату
+MCP: setup_payment → ждём подтверждения
+
+## Шаг 3: Создать подписку  
+MCP: create_subscription → customer_id из шага 1</pre>
+
+      <h3>Паттерн: несколько MCP</h3>
+      <pre>Фаза 1 (Figma MCP) → экспорт ассетов
+Фаза 2 (Drive MCP)  → сохранить, получить ссылки
+Фаза 3 (Linear MCP) → создать задачи, прикрепить
+Фаза 4 (Slack MCP)  → оповестить команду</pre>
+    </div>
+
+    <!-- Testing -->
+    <div class="section" id="testing">
+      <div class="section-num">08 / Практика</div>
+      <h2>Тестирование</h2>
+
+      <p>Используйте <code>skill-creator</code> — он встроен в Claude.ai и Claude Code. Первый skill за 15–30 минут.</p>
+
+      <h3>Три проверки</h3>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="title">Триггеры</div>
+            <p>Прогоните 10–20 запросов. Подключается в 90% подходящих случаев — хорошо. Молчит на чужие темы — отлично.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="title">Функционал</div>
+            <p>Конкретный сценарий: дано → действие → ожидаемый результат. Нет ошибок API, результат воспроизводим.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="title">До vs После</div>
+            <p>Сравните количество сообщений и токенов с skill и без. Хороший skill режет оба показателя вдвое.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Problems -->
+    <div class="section" id="problems">
+      <div class="section-num">09 / Практика</div>
+      <h2>Типичные проблемы</h2>
+
+      <h3>Skill не загружается</h3>
+      <table>
+        <thead><tr><th>Ошибка</th><th>Решение</th></tr></thead>
+        <tbody>
+          <tr><td><code>Could not find SKILL.md</code></td><td>Переименуйте файл ровно в <code>SKILL.md</code></td></tr>
+          <tr><td><code>Invalid frontmatter</code></td><td>Проверьте <code>---</code> в начале и конце</td></tr>
+          <tr><td><code>Invalid skill name</code></td><td>Только строчные через дефис: <code>my-skill</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Skill не срабатывает</h3>
+      <p>Описание слишком абстрактное. Добавьте конкретные фразы, которые люди реально произносят.</p>
+
+      <h3>Skill срабатывает на всё подряд</h3>
+      <p>Добавьте антитриггеры: «НЕ подключать для простого просмотра данных». Уточните границы применения.</p>
+
+      <h3>Claude игнорирует инструкции</h3>
+      <p>Главное — наверх. Используйте заголовки <code>CRITICAL:</code>. Длинный SKILL.md разгрузите в <code>references/</code>.</p>
+
+      <h3>MCP-вызовы падают</h3>
+      <p>Проверьте: сервер подключён? токены не протухли? имена инструментов совпадают с документацией MCP?</p>
+    </div>
+
+    <!-- Checklist -->
+    <div class="section" id="checklist">
+      <div class="section-num">10 / Справка</div>
+      <h2>Чеклист перед публикацией</h2>
+
+      <h3>Структура</h3>
+      <ul>
+        <li>Папка в kebab-case</li>
+        <li>Файл называется ровно <code>SKILL.md</code></li>
+        <li>YAML frontmatter обрамлена <code>---</code></li>
+        <li>name: строчные, через дефис</li>
+        <li>Нет XML-тегов в frontmatter</li>
+      </ul>
+
+      <h3>Качество</h3>
+      <ul>
+        <li>description отвечает на «что» и «когда»</li>
+        <li>Есть конкретные фразы-триггеры</li>
+        <li>Инструкции конкретные, с примерами</li>
+        <li>Описана обработка ошибок</li>
+      </ul>
+
+      <h3>Тесты</h3>
+      <ul>
+        <li>Подключается на очевидные запросы</li>
+        <li>Не подключается на посторонние темы</li>
+        <li>Интеграция с инструментами работает</li>
+        <li>Папка запакована в .zip</li>
+      </ul>
+    </div>
+
+    <!-- Resources -->
+    <div class="section" id="resources">
+      <div class="section-num">11 / Справка</div>
+      <h2>Ресурсы</h2>
+
+      <div class="card">
+        <div class="card-title">Документация Anthropic</div>
+        <p>
+          <span class="tag">Docs</span>
+          <a href="https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills" style="color:#777;text-decoration:none">docs.anthropic.com → Agent Skills</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Примеры Skills</div>
+        <p>
+          <span class="tag">GitHub</span>
+          <a href="https://github.com/anthropics/skills" style="color:#777;text-decoration:none">github.com/anthropics/skills</a>
+           — готовые skills, можно форкнуть
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Открытый стандарт</div>
+        <p>
+          <span class="tag">Spec</span>
+          <a href="https://agentskills.io/home" style="color:#777;text-decoration:none">agentskills.io</a>
+           — один skill для всех AI-платформ
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Сообщество</div>
+        <p>
+          <span class="tag">Discord</span>
+          <a href="https://discord.com/invite/6PPFFzqPDZ" style="color:#777;text-decoration:none">Claude Developers Discord</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Оригинальный источник</div>
+        <p>
+          <span class="tag">PDF</span>
+          <a href="https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf" style="color:#777;text-decoration:none">The Complete Guide to Building Skills for Claude</a>
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Полный перевод</div>
+        <p>
+          <span class="tag">RU</span>
+          <a href="https://fkonovalov.github.io/claude-skills-guide-ru/" style="color:#777;text-decoration:none">fkonovalov.github.io/claude-skills-guide-ru</a>
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Краткое руководство по Claude Skills</span>
+      <a href="https://github.com/maxshurkov">github.com/maxshurkov</a>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const el = document.documentElement;
+    const pct = el.scrollTop / (el.scrollHeight - el.clientHeight) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // Active nav links
+  const sections = document.querySelectorAll('.section, .hero');
+  const links = document.querySelectorAll('nav a');
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        links.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => obs.observe(s));
+</script>
+
+</body>
+</html>
